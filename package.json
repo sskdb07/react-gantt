@@ -1,0 +1,43 @@
+{
+  "name": "@joh/react-gantt",
+  "version": "0.1.0",
+  "description": "Frontend CPM scheduling engine + React Gantt. Critical path, slack, and earned value computed live in the browser.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./core": {
+      "types": "./dist/core/index.d.ts",
+      "import": "./dist/core/index.js"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "prepare": "npm run build",
+    "prepublishOnly": "npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17",
+    "react-dom": ">=17"
+  },
+  "devDependencies": {
+    "@types/react": "^18.2.0",
+    "typescript": "^5.4.0"
+  },
+  "keywords": ["gantt", "cpm", "critical-path", "scheduling", "evm", "react", "timeline"],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR-USER/react-gantt.git"
+  },
+  "bugs": { "url": "https://github.com/YOUR-USER/react-gantt/issues" },
+  "homepage": "https://github.com/YOUR-USER/react-gantt#readme",
+  "license": "MIT"
+}
