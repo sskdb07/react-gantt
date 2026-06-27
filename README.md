@@ -1,4 +1,4 @@
-# @joh/react-gantt
+# react-gantt
 
 A frontend scheduling engine + React Gantt for construction-style work-package
 timelines. Critical Path (CPM), slack, and Earned Value are computed **in the
@@ -19,7 +19,7 @@ them down, write edits back).
 ## Install
 
 ```bash
-npm install @joh/react-gantt
+npm install react-gantt
 ```
 
 Peer deps: `react >= 17`, `react-dom >= 17`.
@@ -30,7 +30,7 @@ Peer deps: `react >= 17`, `react-dom >= 17`.
 "use client"; // required in Next.js App Router — this renders & holds state
 
 import { useState } from "react";
-import { Gantt, type GanttTask, type Dependency } from "@joh/react-gantt";
+import { Gantt, type GanttTask, type Dependency } from "react-gantt";
 
 const initial: GanttTask[] = [
   { id: "adv",  name: "Advance for JSW commissioning", duration: 3, group: "M0",
@@ -75,7 +75,7 @@ The whole point is that the math doesn't depend on the UI. Use it in a worker,
 on the server, or in a test:
 
 ```ts
-import { runCPM, computeEVM, addDays } from "@joh/react-gantt/core";
+import { runCPM, computeEVM, addDays } from "react-gantt/core";
 
 const s = runCPM(tasks, deps);
 s.projectEnd;        // last finish, in day-offsets

@@ -1,5 +1,5 @@
 {
-  "name": "@joh/react-gantt",
+  "name": "react-gantt",
   "version": "0.1.0",
   "description": "Frontend CPM scheduling engine + React Gantt. Critical path, slack, and earned value computed live in the browser.",
   "type": "module",
