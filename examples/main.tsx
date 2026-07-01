@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 // Import straight from source so edits to the library hot-reload with no build step.
 import { Timeline } from "../src/react";
@@ -53,6 +53,13 @@ function App() {
   const [tasks, setTasks] = useState<GanttTask[]>(initialTasks);
   const [dependencies, setDependencies] = useState<Dependency[]>(initialDependencies);
   const [seq, setSeq] = useState(1);
+  const [theme, setTheme] = useState<"light" | "dark">("light");
+
+  // keep the page background in sync with the chosen theme
+  useEffect(() => {
+    document.body.style.background = theme === "dark" ? "#0d0f14" : "#f2f4f7";
+    document.body.style.color = theme === "dark" ? "#e6e9ef" : "#1e2430";
+  }, [theme]);
 
   const onTaskChange = (id: string, patch: Partial<GanttTask>) =>
     setTasks((ts) => ts.map((t) => (t.id === id ? { ...t, ...patch } : t)));
@@ -80,13 +87,31 @@ function App() {
 
   return (
     <div>
-      <h1 style={{ margin: "0 0 16px" }}>Timeline</h1>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0 0 16px" }}>
+        <h1 style={{ margin: 0 }}>Timeline</h1>
+        <button
+          onClick={() => setTheme((t) => (t === "light" ? "dark" : "light"))}
+          style={{
+            padding: "8px 14px",
+            borderRadius: 9,
+            border: "1px solid",
+            borderColor: theme === "dark" ? "#333a45" : "#e2e6ec",
+            background: theme === "dark" ? "#1b1f27" : "#fff",
+            color: "inherit",
+            cursor: "pointer",
+            fontSize: 13,
+          }}
+        >
+          {theme === "dark" ? "☀ Light mode" : "🌙 Dark mode"}
+        </button>
+      </div>
       <Timeline
         tasks={tasks}
         dependencies={dependencies}
         projectStart={projectStart}
         asOf={20}
         groupLabels={groupLabels}
+        theme={theme}
         planName="Plan · building"
         onTaskChange={onTaskChange}
         onDependencyRemove={onDependencyRemove}

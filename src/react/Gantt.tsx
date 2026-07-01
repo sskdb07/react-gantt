@@ -5,6 +5,8 @@ import {
   useState,
 } from "react";
 import { useGantt } from "./useGantt";
+import { themeVars } from "./theme";
+import type { ThemeInput } from "./theme";
 import { shortDate } from "../core";
 import type { Dependency, GanttTask, ScheduleResult } from "../core";
 
@@ -44,6 +46,8 @@ export interface GanttProps {
   showWeekends?: boolean;
   /** group ids collapsed on first render */
   defaultCollapsed?: string[];
+  /** "light" | "dark" | partial token overrides */
+  theme?: ThemeInput;
   /** called on drag-resize / duration edit; you own the state */
   onTaskChange?: (id: string, patch: Partial<GanttTask>) => void;
   /** called when a dependency's remove (×) badge is clicked; you own the state */
@@ -66,6 +70,9 @@ const C = {
   groupBar: "var(--gantt-group, #1e2430)",
   groupTint: "var(--gantt-group-tint, #f7f8fa)",
   weekend: "var(--gantt-weekend, #f4f6f9)",
+  accentSoft: "var(--gantt-accent-soft, #eef1fd)",
+  /** text/marks on a coloured bar — light in both themes */
+  onBar: "var(--gantt-on-bar, #ffffff)",
 };
 
 export const COLS: Record<ColumnKey, { label: string; width: number }> = {
@@ -116,6 +123,7 @@ export function Gantt({
   showCritical = true,
   showWeekends = true,
   defaultCollapsed = [],
+  theme,
   onTaskChange,
   onDependencyRemove,
   className,
@@ -176,6 +184,8 @@ export function Gantt({
         border: `1px solid ${C.gridStrong}`,
         borderRadius: 10,
         overflow: "hidden",
+        // only pin vars when a theme is given, so a themed ancestor can cascade
+        ...(theme != null ? themeVars(theme) : null),
         ...style,
       }}
     >
@@ -802,6 +812,9 @@ function BarRow({
   const barH = Math.min(20, rowHeight - 18);
   const y = top + (rowHeight - barH) / 2;
 
+  // grab-offset within the bar at pointer-down, so the bar doesn't jump
+  const dragRef = useRef<{ off: number } | null>(null);
+
   if (task.isMilestone) {
     const x = s.es * dayWidth;
     return (
@@ -841,6 +854,28 @@ function BarRow({
   const delayLabel =
     overrun > 0 ? `+${overrun}d` : overrun < 0 ? `${overrun}d` : "on time";
 
+  // Drag the whole bar to reschedule: sets `mustStartOn`, which CPM honours as
+  // a lower bound (a link-constrained task won't move earlier than its predecessors).
+  const chartX = (e: React.PointerEvent) => {
+    const parent = (e.currentTarget as HTMLElement).parentElement!;
+    return e.clientX - parent.getBoundingClientRect().left;
+  };
+  const onBarDown = (e: React.PointerEvent) => {
+    if (!onTaskChange) return;
+    e.preventDefault();
+    dragRef.current = { off: chartX(e) - revX };
+    (e.target as HTMLElement).setPointerCapture(e.pointerId);
+  };
+  const onBarMove = (e: React.PointerEvent) => {
+    if (!onTaskChange || !dragRef.current) return;
+    const newStart = Math.max(0, Math.round((chartX(e) - dragRef.current.off) / dayWidth));
+    if (newStart !== s.es) onTaskChange(task.id, { mustStartOn: newStart });
+  };
+  const onBarUp = (e: React.PointerEvent) => {
+    dragRef.current = null;
+    (e.target as HTMLElement).releasePointerCapture(e.pointerId);
+  };
+
   return (
     <>
       {/* baseline outline */}
@@ -861,6 +896,9 @@ function BarRow({
 
       {/* revised / planned pill */}
       <div
+        onPointerDown={onBarDown}
+        onPointerMove={onBarMove}
+        onPointerUp={onBarUp}
         style={{
           position: "absolute",
           left: revX,
@@ -873,11 +911,13 @@ function BarRow({
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          color: C.surface,
+          color: C.onBar,
           fontSize: 11,
           fontWeight: 700,
           fontVariantNumeric: "tabular-nums",
           overflow: "hidden",
+          cursor: onTaskChange ? "grab" : "default",
+          touchAction: onTaskChange ? "none" : undefined,
         }}
         title={`${task.name} · ${task.duration}d`}
       >
@@ -1136,7 +1176,7 @@ function DependencyLayer({
                 <circle r={9} fill={C.critical} stroke={C.surface} strokeWidth={1.5} />
                 <path
                   d="M -3.2 -3.2 L 3.2 3.2 M 3.2 -3.2 L -3.2 3.2"
-                  stroke={C.surface}
+                  stroke={C.onBar}
                   strokeWidth={1.6}
                   strokeLinecap="round"
                 />

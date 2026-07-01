@@ -1,6 +1,8 @@
 import { useMemo, useRef, useState } from "react";
 import { Gantt, COLS } from "./Gantt";
 import type { ColumnKey, GanttView } from "./Gantt";
+import { themeVars } from "./theme";
+import type { ThemeInput } from "./theme";
 import { useGantt } from "./useGantt";
 import { shortDate } from "../core";
 import type { Dependency, GanttTask, ScheduleResult } from "../core";
@@ -16,6 +18,8 @@ export interface TimelineProps {
   asOf?: Date | number;
   view?: GanttView;
   groupLabels?: Record<string, string>;
+  /** "light" | "dark" | partial token overrides */
+  theme?: ThemeInput;
   /** label shown in the plan selector pill, e.g. "Plan · building" */
   planName?: string;
   /** initial Display settings */
@@ -50,16 +54,18 @@ const ALL_COLUMNS: ColumnKey[] = [
   "spi",
 ];
 
+// Palette reads the same CSS custom properties the Gantt uses, so a `theme`
+// set on the Timeline root cascades to every inline style below.
 const P = {
-  text: "#1e2430",
-  muted: "#8a93a3",
-  line: "#e2e6ec",
-  surface: "#ffffff",
-  tint: "#f2f4f7",
-  accent: "#4f6bed",
-  accentTint: "#eef1fd",
-  critical: "#e8553e",
-  actual: "#2bb673",
+  text: "var(--gantt-text, #1e2430)",
+  muted: "var(--gantt-muted, #8a93a3)",
+  line: "var(--gantt-grid-strong, #e2e6ec)",
+  surface: "var(--gantt-surface, #ffffff)",
+  appBg: "var(--gantt-app-bg, #f2f4f7)",
+  accent: "var(--gantt-revised, #4f6bed)",
+  accentTint: "var(--gantt-accent-soft, #eef1fd)",
+  critical: "var(--gantt-critical, #e8553e)",
+  actual: "var(--gantt-actual, #2bb673)",
 };
 
 export function Timeline({
@@ -69,6 +75,7 @@ export function Timeline({
   asOf,
   view = "combined",
   groupLabels = {},
+  theme,
   planName = "Live plan",
   defaultColumns = ["baselineStart", "baselineFinish", "duration", "slack"],
   defaultZoom = "month",
@@ -113,8 +120,12 @@ export function Timeline({
     <div
       className={className}
       style={{
+        ...themeVars(theme),
         font: "14px/1.4 ui-sans-serif, system-ui, sans-serif",
         color: P.text,
+        background: P.appBg,
+        padding: 20,
+        borderRadius: 16,
         ...style,
       }}
     >
@@ -182,6 +193,7 @@ export function Timeline({
         groupLabels={groupLabels}
         showTable={showTable}
         showCritical={showCritical}
+        theme={theme}
         onTaskChange={onTaskChange}
         onDependencyRemove={onDependencyRemove}
       />
@@ -364,7 +376,7 @@ function Legend() {
         />,
         "Milestone"
       )}
-      {item(box("#f4f6f9", P.line), "Weekend")}
+      {item(box("var(--gantt-weekend, #f4f6f9)", P.line), "Weekend")}
     </div>
   );
 }
@@ -623,7 +635,7 @@ function ToggleRow({
           height: 22,
           borderRadius: 11,
           border: "none",
-          background: value ? P.accent : "#cdd3dc",
+          background: value ? P.accent : P.line,
           position: "relative",
           cursor: "pointer",
           transition: "background .12s",
